@@ -8,16 +8,13 @@ public class Airport{
         controlTower.addRunway(new Runway("R1"));
         controlTower.addRunway(new Runway("R2"));
         
-        // Add gates to the control tower
         controlTower.addGate(new Gate("G1"));
         controlTower.addGate(new Gate("G2"));
         controlTower.addGate(new Gate("G3"));
 
-        // Create departing planes and assign them gates
         Airplane plane1 = new Airplane("UA123", "United", controlTower, AirplaneState.AT_GATE);
         Airplane plane2 = new Airplane("DL456", "Delta", controlTower, AirplaneState.AT_GATE);
         
-        // Assign gates to departing planes
         controlTower.requestGateAssignment(plane1);
         controlTower.requestGateAssignment(plane2);
         

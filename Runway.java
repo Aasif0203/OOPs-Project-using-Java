@@ -27,7 +27,4 @@ public class Runway {
       return this.currentPlane == plane;
     }
     
-    public String getName() {
-        return name;
-    }
 }

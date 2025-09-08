@@ -42,7 +42,6 @@ public class ControlTower {
             return false; // Still waiting in queue
         }
         
-        // Try to assign runway immediately (landing has priority)
         for (Runway runway : runways) {
             if (runway.isFree()) {
                 System.out.println("ControlTower: Approving immediate landing for " + plane.getFlightNumber());
@@ -51,18 +50,16 @@ public class ControlTower {
             }
         }
         
-        // No runway available, add to landing queue
         if (!landingQueue.contains(plane)) {
-            landingQueue.offer(plane);
+            landingQueue.add(plane);
             System.out.println("ControlTower: Flight " + plane.getFlightNumber() + " added to landing queue (position " + landingQueue.size() + ")");
         }
         return false;
     }
     
     public synchronized boolean requestToTakeOff(Airplane plane) {
-        // Check if plane is already in takeoff queue
         if (takeoffQueue.contains(plane)) {
-            // Check if runway is available and no landing planes have priority
+            // Check if runway is available and no landing planes 
             if (landingQueue.isEmpty()) {
                 for (Runway runway : runways) {
                     if (runway.isFree()) {
@@ -73,10 +70,9 @@ public class ControlTower {
                     }
                 }
             }
-            return false; // Still waiting in queue or landing planes have priority
+            return false; 
         }
         
-        // Try to assign runway immediately (but only if no landing planes waiting)
         if (landingQueue.isEmpty()) {
             for (Runway runway : runways) {
                 if (runway.isFree()) {
@@ -87,9 +83,8 @@ public class ControlTower {
             }
         }
         
-        // Add to takeoff queue
         if (!takeoffQueue.contains(plane)) {
-            takeoffQueue.offer(plane);
+            takeoffQueue.add(plane);
             System.out.println("ControlTower: Flight " + plane.getFlightNumber() + " added to takeoff queue (position " + takeoffQueue.size() + ")");
         }
         return false;
@@ -100,8 +95,6 @@ public class ControlTower {
             if (runway.isOccupiedBy(plane)) {
                 runway.releasePlane();
                 
-                // Process queues when runway becomes available
-                // Landing planes have priority
                 if (!landingQueue.isEmpty()) {
                     Airplane waitingLandingPlane = landingQueue.peek();
                     System.out.println("ControlTower: Runway free - processing landing queue for " + waitingLandingPlane.getFlightNumber());
@@ -154,16 +147,4 @@ public class ControlTower {
         return null;
     }
     
-    // Utility methods for monitoring queues
-    public int getLandingQueueSize() {
-        return landingQueue.size();
-    }
-    
-    public int getTakeoffQueueSize() {
-        return takeoffQueue.size();
-    }
-    
-    public int getGateWaitingQueueSize() {
-        return gateWaitingQueue.size();
-    }
 }

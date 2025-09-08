@@ -24,7 +24,7 @@ public class Airplane implements Runnable {
         while (true) {
           switch (currentState) {
             case AT_GATE:
-              // Request takeoff and wait until cleared
+
               if (controlTower.requestToTakeOff(this)) {
                   // The Control Tower has given permission
                   // Release the gate before taxiing
@@ -34,7 +34,7 @@ public class Airplane implements Runnable {
                   this.currentState = AirplaneState.TAXIING_TO_RUNWAY;
                   System.out.println("Flight " + flightNumber + " is cleared for takeoff, now taxiing.");
               }
-              Thread.sleep(3000); // Wait 3 seconds before asking again
+              Thread.sleep(3000);
               break;
                 
             case TAXIING_TO_RUNWAY:
