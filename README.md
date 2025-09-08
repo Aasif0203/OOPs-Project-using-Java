@@ -11,7 +11,10 @@ This project simulates an airport management system where airplanes can take off
 - **Concurrent Airplane Operations**: Multiple airplanes can operate simultaneously using Java threads
 - **State Management**: Airplanes have different states (AT_GATE, IN_AIR, etc.)
 - **Resource Management**: Runways and gates are shared resources managed by the control tower
-- **Queue Management**: Landing and takeoff queues for organized airport operations
+- **Advanced Queue Management**: 
+  - Automatic queuing for planes denied runway/gate access
+  - Landing priority over takeoff requests for safety
+  - Gate assignment queue for arriving flights
 - **Real-time Simulation**: Dynamic simulation of airport activities with proper synchronization
 
 ## Classes Description
@@ -31,8 +34,10 @@ This project simulates an airport management system where airplanes can take off
 ### ControlTower
 - **Purpose**: Central management system for airport operations
 - **Key Features**:
-  - Manages runways and gates
-  - Handles landing and takeoff queues
+  - Manages runways and gates with intelligent allocation
+  - Handles landing and takeoff queues with priority system
+  - Landing planes have priority over takeoff requests
+  - Automatic gate assignment for arriving flights
   - Provides synchronized methods for thread safety
   - Coordinates between different airplanes
 
@@ -90,12 +95,14 @@ Flight LH789 has arrived at the gate.
 ```
 
 ### What the Output Shows:
-- **Initialization**: Runways and airplanes are created
-- **Concurrent Operations**: Multiple airplanes operate simultaneously
-- **Resource Management**: Runways are allocated and freed dynamically
-- **State Transitions**: Airplanes move through different states (AT_GATE → taxiing → takeoff/landing → IN_AIR)
-- **Timing Simulation**: Operations take realistic time durations
-- **Coordination**: Control tower manages all operations safely
+- **Initialization**: Runways, gates, and airplanes are created
+- **Intelligent Queuing**: Planes are automatically queued when resources are unavailable
+- **Landing Priority**: Landing planes get priority access to runways over takeoff requests
+- **Gate Management**: Automatic gate assignment for both departing and arriving flights
+- **Concurrent Operations**: Multiple airplanes operate simultaneously with proper coordination
+- **Resource Management**: Runways and gates are allocated and freed dynamically
+- **State Transitions**: Airplanes move through different states with realistic timing
+- **Queue Processing**: Control tower automatically processes queues when resources become available
 
 ## Key OOP Concepts Demonstrated
 
@@ -109,7 +116,10 @@ Flight LH789 has arrived at the gate.
 - **Multithreading**: Each airplane runs in its own thread
 - **Synchronization**: Thread-safe operations in ControlTower
 - **Resource Sharing**: Multiple threads accessing shared runways and gates
-- **Queue Management**: Coordinated queuing system for landing and takeoff
+- **Advanced Queue Management**: 
+  - Separate queues for landing, takeoff, and gate assignment
+  - Priority-based resource allocation (landing > takeoff)
+  - Automatic queue processing when resources become available
 
 ## Sample Airlines in Simulation
 

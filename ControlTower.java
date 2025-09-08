@@ -28,51 +28,122 @@ public class ControlTower {
     }
 
     public synchronized boolean requestToLand(Airplane plane) {
-        // Add landing priority here if desired, for now it's first-come-first-serve
+        // Check if plane is already in landing queue
+        if (landingQueue.contains(plane)) {
+            // Check if runway is now available for this queued plane
+            for (Runway runway : runways) {
+                if (runway.isFree()) {
+                    landingQueue.remove(plane);
+                    System.out.println("ControlTower: Approving landing for queued flight " + plane.getFlightNumber());
+                    runway.assignPlane(plane);
+                    return true;
+                }
+            }
+            return false; // Still waiting in queue
+        }
+        
+        // Try to assign runway immediately (landing has priority)
         for (Runway runway : runways) {
             if (runway.isFree()) {
-                System.out.println("ControlTower: Approving landing for " + plane.getFlightNumber());
+                System.out.println("ControlTower: Approving immediate landing for " + plane.getFlightNumber());
                 runway.assignPlane(plane);
-                return true; // Permission granted
+                return true;
             }
         }
-        return false; // No free runway, permission denied for now
+        
+        // No runway available, add to landing queue
+        if (!landingQueue.contains(plane)) {
+            landingQueue.offer(plane);
+            System.out.println("ControlTower: Flight " + plane.getFlightNumber() + " added to landing queue (position " + landingQueue.size() + ")");
+        }
+        return false;
     }
     
     public synchronized boolean requestToTakeOff(Airplane plane) {
-        for (Runway runway : runways) {
-            if (runway.isFree()) {
-                System.out.println("ControlTower: Approving takeoff for " + plane.getFlightNumber());
-                runway.assignPlane(plane);
-                return true; // Permission granted
+        // Check if plane is already in takeoff queue
+        if (takeoffQueue.contains(plane)) {
+            // Check if runway is available and no landing planes have priority
+            if (landingQueue.isEmpty()) {
+                for (Runway runway : runways) {
+                    if (runway.isFree()) {
+                        takeoffQueue.remove(plane);
+                        System.out.println("ControlTower: Approving takeoff for queued flight " + plane.getFlightNumber());
+                        runway.assignPlane(plane);
+                        return true;
+                    }
+                }
+            }
+            return false; // Still waiting in queue or landing planes have priority
+        }
+        
+        // Try to assign runway immediately (but only if no landing planes waiting)
+        if (landingQueue.isEmpty()) {
+            for (Runway runway : runways) {
+                if (runway.isFree()) {
+                    System.out.println("ControlTower: Approving immediate takeoff for " + plane.getFlightNumber());
+                    runway.assignPlane(plane);
+                    return true;
+                }
             }
         }
-        return false; // No free runway, permission denied for now
+        
+        // Add to takeoff queue
+        if (!takeoffQueue.contains(plane)) {
+            takeoffQueue.offer(plane);
+            System.out.println("ControlTower: Flight " + plane.getFlightNumber() + " added to takeoff queue (position " + takeoffQueue.size() + ")");
+        }
+        return false;
     }
 
     public synchronized void runwayIsClear(Airplane plane) {
         for (Runway runway : runways) {
             if (runway.isOccupiedBy(plane)) {
                 runway.releasePlane();
+                
+                // Process queues when runway becomes available
+                // Landing planes have priority
+                if (!landingQueue.isEmpty()) {
+                    Airplane waitingLandingPlane = landingQueue.peek();
+                    System.out.println("ControlTower: Runway free - processing landing queue for " + waitingLandingPlane.getFlightNumber());
+                } else if (!takeoffQueue.isEmpty()) {
+                    Airplane waitingTakeoffPlane = takeoffQueue.peek();
+                    System.out.println("ControlTower: Runway free - processing takeoff queue for " + waitingTakeoffPlane.getFlightNumber());
+                }
                 break;
             }
         }
     }
     
-    private void assignGatesToWaitingPlanes() {
-        while (!gateWaitingQueue.isEmpty()) {
-            Gate availableGate = findAvailableGate();
-            if (availableGate != null) {
+    public synchronized boolean requestGateAssignment(Airplane plane) {
+        Gate availableGate = findAvailableGate();
+        if (availableGate != null) {
+            availableGate.assignPlane(plane);
+            plane.setAssignedGate(availableGate);
+            System.out.println("ControlTower: Assigned gate " + availableGate.getName() + " to flight " + plane.getFlightNumber());
+            return true;
+        } else {
+            // Add to gate waiting queue
+            if (!gateWaitingQueue.contains(plane)) {
+                gateWaitingQueue.offer(plane);
+                System.out.println("ControlTower: Flight " + plane.getFlightNumber() + " added to gate waiting queue (position " + gateWaitingQueue.size() + ")");
+            }
+            return false;
+        }
+    }
+    
+    public synchronized void releaseGate(Airplane plane) {
+        if (plane.getAssignedGate() != null) {
+            plane.getAssignedGate().releasePlane();
+            plane.setAssignedGate(null);
+            
+            // Process gate waiting queue
+            if (!gateWaitingQueue.isEmpty()) {
                 Airplane waitingPlane = gateWaitingQueue.poll();
-                availableGate.assignPlane(waitingPlane);
-                waitingPlane.setAssignedGate(availableGate);
-                waitingPlane.arriveAtGate();
-                System.out.println("ControlTower: Flight " + waitingPlane.getFlightNumber() + " has been assigned " + availableGate.getName() + " from waiting queue.");
-            } else {
-                break; // No more gates available, stop trying
+                requestGateAssignment(waitingPlane);
             }
         }
     }
+    
     
     private Gate findAvailableGate() {
         for (Gate gate : gates) {
@@ -81,5 +152,18 @@ public class ControlTower {
             }
         }
         return null;
+    }
+    
+    // Utility methods for monitoring queues
+    public int getLandingQueueSize() {
+        return landingQueue.size();
+    }
+    
+    public int getTakeoffQueueSize() {
+        return takeoffQueue.size();
+    }
+    
+    public int getGateWaitingQueueSize() {
+        return gateWaitingQueue.size();
     }
 }

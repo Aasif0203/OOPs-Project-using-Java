@@ -6,7 +6,6 @@ public class Airplane implements Runnable {
     private ControlTower controlTower;
     private AirplaneState currentState;
 
-    // Constructor
     public Airplane(String flightNumber, String airline, ControlTower controlTower) {
         this(flightNumber, airline, controlTower, AirplaneState.AT_GATE);
     }
@@ -28,6 +27,10 @@ public class Airplane implements Runnable {
               // Request takeoff and wait until cleared
               if (controlTower.requestToTakeOff(this)) {
                   // The Control Tower has given permission
+                  // Release the gate before taxiing
+                  if (assignedGate != null) {
+                      controlTower.releaseGate(this);
+                  }
                   this.currentState = AirplaneState.TAXIING_TO_RUNWAY;
                   System.out.println("Flight " + flightNumber + " is cleared for takeoff, now taxiing.");
               }
@@ -35,19 +38,18 @@ public class Airplane implements Runnable {
               break;
                 
             case TAXIING_TO_RUNWAY:
-              System.out.println("Flight " + flightNumber + " is taxiing to runway (8 seconds).");
+              System.out.println("Flight " + flightNumber + " is taxiing to runway.");
               Thread.sleep(8000);
               this.currentState = AirplaneState.TAKING_OFF;
               break;
                 
             case TAKING_OFF:
-              System.out.println("Flight " + flightNumber + " taking off (5 seconds).");
+              System.out.println("Flight " + flightNumber + " taking off.");
               Thread.sleep(5000);
               this.currentState = AirplaneState.IN_AIR;
               System.out.println("Flight " + flightNumber + " is IN THE AIR.");
-              // IMPORTANT: Release the runway
               controlTower.runwayIsClear(this);
-              // The thread can end now for a departing flight
+              // thread ends now for a departing flight
               return; 
 
             case IN_AIR:
@@ -56,11 +58,11 @@ public class Airplane implements Runnable {
                   this.currentState = AirplaneState.LANDING;
                   System.out.println("Flight " + flightNumber + " is cleared for landing.");
               }
-              Thread.sleep(3000); // Wait 3 seconds before asking again
+              Thread.sleep(3000); 
               break;
             
             case LANDING:
-              System.out.println("Flight " + flightNumber + " is landing (6 seconds).");
+              System.out.println("Flight " + flightNumber + " is landing.");
               Thread.sleep(6000);
               this.currentState = AirplaneState.TAXIING_TO_GATE;
               System.out.println("Flight " + flightNumber + " has landed.");
@@ -69,54 +71,26 @@ public class Airplane implements Runnable {
               break;
                 
             case TAXIING_TO_GATE:
-              System.out.println("Flight " + flightNumber + " is taxiing to gate (7 seconds).");
+              System.out.println("Flight " + flightNumber + " is taxiing to gate.");
               Thread.sleep(7000);
-              this.currentState = AirplaneState.AT_GATE;
-              System.out.println("Flight " + flightNumber + " has arrived at the gate.");
-              // The thread can end now for an arriving flight
-              return; 
+              
+              // Request gate assignment
+              if (controlTower.requestGateAssignment(this)) {
+                  this.currentState = AirplaneState.AT_GATE;
+                  System.out.println("Flight " + flightNumber + " has arrived at gate " + assignedGate.getName() + ".");
+                  // The thread can end now for an arriving flight
+                  return;
+              } else {
+                  System.out.println("Flight " + flightNumber + " is waiting for an available gate.");
+                  Thread.sleep(3000); // Wait before trying again
+              }
+              break; 
           }
         }
     } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
     }
   }
-    // Actions
-    public void startTaxiingToRunway() {
-      if (currentState == AirplaneState.AT_GATE) {
-        this.currentState = AirplaneState.TAXIING_TO_RUNWAY;
-        System.out.println("Flight " + flightNumber + " is taxiing to the runway.");
-      }
-    }
-
-    public void takeOff() {
-      if (currentState == AirplaneState.TAXIING_TO_RUNWAY) {
-        this.currentState = AirplaneState.IN_AIR; // Simplified for now
-        System.out.println("Flight " + flightNumber + " has taken off and is in the air.");
-      }
-    }
-
-    public void land() {
-      if (currentState == AirplaneState.IN_AIR) {
-        this.currentState = AirplaneState.LANDING;
-        System.out.println("Flight " + flightNumber + " is landing.");
-      }
-    }
-    
-    public void startTaxiingToGate() {
-      if (currentState == AirplaneState.LANDING) {
-        this.currentState = AirplaneState.TAXIING_TO_GATE;
-        System.out.println("Flight " + flightNumber + " is taxiing to the gate.");
-      }
-    }
-
-    public void arriveAtGate() {
-      if (currentState == AirplaneState.TAXIING_TO_GATE) {
-        this.currentState = AirplaneState.AT_GATE;
-        System.out.println("Flight " + flightNumber + " has arrived at the gate.");
-      }
-    }
-    
     public AirplaneState getCurrentState() {
       return currentState;
     }
