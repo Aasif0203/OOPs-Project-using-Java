@@ -23,6 +23,9 @@ public class Runway {
             this.currentPlane = null;
         }
     }
+    public boolean isOccupiedBy(Airplane plane){
+      return this.currentPlane == plane;
+    }
     
     public String getName() {
         return name;
