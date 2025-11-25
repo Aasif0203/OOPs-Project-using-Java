@@ -5,6 +5,7 @@ public class Airplane implements Runnable {
     private Gate assignedGate;
     private ControlTower controlTower;
     private AirplaneState currentState;
+    private Thread thread ;
 
     public Airplane(String flightNumber, String airline, ControlTower controlTower) {
         this(flightNumber, airline, controlTower, AirplaneState.AT_GATE);
@@ -16,6 +17,9 @@ public class Airplane implements Runnable {
         this.controlTower = controlTower;
         this.currentState = initialState;
         System.out.println("Flight " + flightNumber + " (" + airline + ") created with state: " + initialState);
+
+        this.thread = new Thread(this);
+        this.thread.start();
     }
     @Override
     public void run() {

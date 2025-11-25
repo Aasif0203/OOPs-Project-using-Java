@@ -22,11 +22,6 @@ public class Airport{
         Airplane plane3 = new Airplane("LH789", "Lufthansa", controlTower, AirplaneState.IN_AIR);
         Airplane plane4 = new Airplane("BA910", "British Airways", controlTower, AirplaneState.IN_AIR);
 
-        // Start each airplane's thread
-        new Thread(plane1).start();
-        new Thread(plane2).start();
-        new Thread(plane3).start();
-        new Thread(plane4).start();
         
     }
 }
